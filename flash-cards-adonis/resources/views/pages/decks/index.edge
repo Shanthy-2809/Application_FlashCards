@@ -1,0 +1,19 @@
+@layouts.app({ title: 'Mes decks' })
+  @page({ title: 'Mes decks' })
+    @link({ route: 'decks.create', class: 'btn btn--primary' })
+      Créer un deck
+      @if(decks.length === 0)
+        <p>Vous n'avez pas encore créé de deck.</p>
+      @else
+        <ul>
+          @each(deck in decks)
+            <li>
+              <h2>{{ deck.title }}</h2>
+              <p>{{ deck.description || 'Aucune description' }}</p>
+            </li>
+          @end
+        </ul>
+      @end
+    @end
+  @end
+@end

@@ -1,0 +1,27 @@
+@layouts.app({ title: 'Créer un deck' })
+  @page({ title: 'Créer un deck' })
+    @form({
+      route: 'decks.store',
+      method: 'POST',
+    })
+      @field.root({ name: 'title' })
+        @!field.label({ text: 'Titre du deck' })
+        @!input.control({
+          placeholder: 'Capitales du monde',
+        })
+        @!field.error()
+      @end
+      @field.root({ name: 'description' })
+        @!field.label({ text: 'Description' })
+        @!input.control({
+          placeholder: 'Réviser les capitales',
+        })
+        @!field.error()
+      @end
+      @!button({
+        text: 'Créer le deck',
+        type: 'submit',
+      })
+    @end
+  @end
+@end

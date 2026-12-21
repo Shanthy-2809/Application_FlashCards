@@ -1,0 +1,75 @@
+{{-- Utiliser le layout principal de l'application --}}
+@layouts.app({ title: 'Détails du deck' })
+  {{--
+    Afficher le titre du deck dans l'en-tête.
+
+    La variable deck est envoyée depuis la méthode
+    show() du DecksController.
+  --}}
+  @page({ title: deck.title })
+    {{-- Afficher les informations du deck --}}
+    <div>
+      {{-- Description du deck --}}
+      <h2>Description</h2>
+
+      <p>{{ deck.description || 'Aucune description' }}</p>
+      {{--
+        Afficher l'état de publication du deck.
+
+        isPublished est une propriété booléenne :
+        true signifie publié, false signifie brouillon.
+      --}}
+      <h2>État de publication</h2>
+      @if(deck.isPublished)
+        <p>Publié</p>
+      @else
+        <p>Brouillon</p>
+      @end
+    </div>
+    {{--
+      Afficher la liste des flashcards associées
+      au deck sélectionné.
+
+      Les flashcards sont récupérées grâce à la
+      relation hasMany définie dans le modèle Deck.
+    --}}
+    <h2>Flashcards du deck</h2>
+    {{--
+      Vérifier si le deck possède des flashcards.
+
+      Si la liste est vide, afficher un message.
+      Sinon, afficher toutes les cartes du deck.
+    --}}
+    @if(deck.flashcards.length === 0)
+      <p>Ce deck ne contient aucune flashcard.</p>
+    @else
+      {{-- Liste des flashcards --}}
+      <ul>
+        {{--
+          Parcourir les flashcards du deck.
+
+          À chaque passage dans la boucle,
+          flashcard représente une carte du deck.
+        --}}
+        @each(flashcard in deck.flashcards)
+          <li>
+            {{-- Afficher la question de la carte --}}
+            <p><strong>Question :</strong> {{ flashcard.question }}</p>
+            {{-- Afficher la réponse de la carte --}}
+            <p><strong>Réponse :</strong> {{ flashcard.answer }}</p>
+          </li>
+        @end
+      </ul>
+    @end
+    {{--
+      Lien vers le formulaire de modification.
+
+      L'identifiant du deck est transmis à la route
+      pour permettre au contrôleur de retrouver
+      le bon enregistrement.
+    --}}
+    <a href="{{ urlFor('decks.edit', { id: deck.id }) }}">Modifier le deck</a>
+    {{-- Lien permettant de revenir à la liste --}}
+    <a href="{{ urlFor('decks.index') }}">Retour à la liste des decks</a>
+  @end
+@end

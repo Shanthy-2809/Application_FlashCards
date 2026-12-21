@@ -1,6 +1,6 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
-
+import FlashcardsController from '#controllers/flashcards_controller'
 // Importation des contrôleurs
 import DecksController from '#controllers/decks_controller'
 import SessionController from '#controllers/session_controller'
@@ -93,3 +93,38 @@ router.delete('/decks/:id/destroy', [DecksController, 'destroy']).as('decks.dest
  * au moins une flashcard avant de le publier.
  */
 router.put('/decks/:id/publish', [DecksController, 'publish']).as('decks.publish')
+
+/**
+ * ROUTES DES FLASHCARDS
+ *
+ * Chaque flashcard est associée à un deck.
+ *
+ * :deckId représente l'identifiant du deck.
+ * :id représente l'identifiant de la flashcard.
+ */
+
+// Afficher les flashcards appartenant à un deck
+router.get('/decks/:deckId/flashcards', [FlashcardsController, 'index']).as('flashcards.index')
+
+// Afficher le formulaire de création d'une flashcard
+router
+  .get('/decks/:deckId/flashcards/create', [FlashcardsController, 'create'])
+  .as('flashcards.create')
+
+// Enregistrer une nouvelle flashcard
+router.post('/decks/:deckId/flashcards', [FlashcardsController, 'store']).as('flashcards.store')
+
+// Afficher le formulaire de modification
+router
+  .get('/decks/:deckId/flashcards/:id/edit', [FlashcardsController, 'edit'])
+  .as('flashcards.edit')
+
+// Enregistrer les modifications d'une flashcard
+router
+  .put('/decks/:deckId/flashcards/:id/update', [FlashcardsController, 'update'])
+  .as('flashcards.update')
+
+// Supprimer une flashcard
+router
+  .delete('/decks/:deckId/flashcards/:id/destroy', [FlashcardsController, 'destroy'])
+  .as('flashcards.destroy')

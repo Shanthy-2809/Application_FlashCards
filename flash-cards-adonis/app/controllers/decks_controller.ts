@@ -1,5 +1,4 @@
 import Deck from '#models/deck'
-import User from '#models/user'
 import { deckValidator } from '#validators/deck'
 import type { HttpContext } from '@adonisjs/core/http'
 
@@ -43,30 +42,26 @@ export default class DecksController {
   }
 
   /**
-   * Créer un nouveau deck.
+   * Créer un nouveau deck sans authentification.
    *
-   * Valide les données du formulaire, récupère
-   * l'utilisateur de test et enregistre le deck.
+   * Les informations sont validées avec VineJS,
+   * puis enregistrées dans SQLite grâce à Lucid.
    */
   async store({ request, response, session }: HttpContext) {
-    // Valider le titre et la description
+    // Vérifier le titre et la description du formulaire
     const { title, description } = await request.validateUsing(deckValidator)
 
-    // Utilisateur de test nécessaire à la clé étrangère
-    const user = await User.firstOrFail()
-
-    // Enregistrer le nouveau deck dans SQLite
+    // Créer le deck sans compte utilisateur
     const deck = await Deck.create({
       title,
       description: description ?? null,
       isPublished: false,
-      userId: user.id,
     })
 
     // Afficher un message de confirmation
     session.flash('success', `Le deck ${deck.title} a été créé avec succès !`)
 
-    // Retourner à la liste des decks
+    // Revenir à la liste des decks
     return response.redirect().toRoute('decks.index')
   }
 

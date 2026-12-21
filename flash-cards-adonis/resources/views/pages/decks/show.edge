@@ -35,6 +35,15 @@
     --}}
     <h2>Flashcards du deck</h2>
     {{--
+      Ouvrir le formulaire de création d'une flashcard.
+
+      deck.id identifie le deck auquel la nouvelle
+      carte sera associée.
+    --}}
+    <a href="{{ urlFor('flashcards.create', { deckId: deck.id }) }}" class="btn btn--primary">
+      Ajouter une flashcard
+    </a>
+    {{--
       Vérifier si le deck possède des flashcards.
 
       Si la liste est vide, afficher un message.
@@ -51,12 +60,53 @@
           À chaque passage dans la boucle,
           flashcard représente une carte du deck.
         --}}
+        {{--
+          Parcourir toutes les flashcards du deck.
+
+          Chaque flashcard possède un identifiant unique
+          permettant de la modifier ou de la supprimer.
+        --}}
         @each(flashcard in deck.flashcards)
           <li>
-            {{-- Afficher la question de la carte --}}
+            {{-- Afficher la question et la réponse --}}
             <p><strong>Question :</strong> {{ flashcard.question }}</p>
-            {{-- Afficher la réponse de la carte --}}
+
             <p><strong>Réponse :</strong> {{ flashcard.answer }}</p>
+            {{--
+              Lien vers le formulaire de modification.
+
+              deckId identifie le deck.
+              id identifie la flashcard.
+            --}}
+            <a
+              href="{{
+                urlFor('flashcards.edit', {
+                  deckId: deck.id,
+                  id: flashcard.id,
+                })
+              }}"
+            >
+              Modifier
+            </a>
+            {{--
+              Formulaire permettant de supprimer la carte.
+
+              _method=DELETE permet de traiter la
+              requête POST comme une suppression.
+            --}}
+            <form
+              action="{{
+                urlFor('flashcards.destroy', {
+                  deckId: deck.id,
+                  id: flashcard.id,
+                })
+              }}?_method=DELETE"
+              method="POST"
+            >
+              {{-- Jeton de protection CSRF --}}
+              {{ csrfField() }}
+              <button type="submit">Supprimer</button>
+            </form>
           </li>
         @end
       </ul>

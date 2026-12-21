@@ -1,0 +1,120 @@
+{{--
+  Utiliser le layout principal de l'application.
+
+  Ce layout contient les éléments communs
+  aux différentes pages du site.
+--}}
+@layouts.app({ title: 'Ajouter une flashcard' })
+  {{--
+    Afficher le titre de la page.
+
+    La variable deck est envoyée par la méthode
+    create() du FlashcardsController.
+  --}}
+  @page({ title: 'Ajouter une flashcard' })
+    {{--
+      Afficher le nom du deck dans lequel
+      la nouvelle flashcard sera enregistrée.
+    --}}
+    <h2>Deck : {{ deck.title }}</h2>
+    {{--
+      FORMULAIRE DE CRÉATION
+
+      urlFor() génère l'URL correspondant
+      à la route flashcards.store.
+
+      deck.id permet d'indiquer dans quel
+      deck la nouvelle carte doit être créée.
+
+      POST permet d'envoyer les données
+      au serveur pour les enregistrer.
+    --}}
+    <form action="{{ urlFor('flashcards.store', { deckId: deck.id }) }}" method="POST">
+      {{--
+        Ajouter le jeton CSRF.
+
+        Ce jeton permet à AdonisJS de vérifier
+        que la requête provient d'un formulaire
+        autorisé par l'application.
+      --}}
+      {{ csrfField() }}
+      {{--
+        CHAMP QUESTION
+
+        Le champ question correspond à la
+        propriété question du modèle Flashcard.
+
+        Le validateur vérifiera que la question
+        contient au moins un caractère
+        après suppression des espaces inutiles.
+      --}}
+      <div class="field">
+        <label for="question">Question</label>
+        {{--
+          textarea permet de saisir plusieurs lignes.
+
+          name="question" correspond au nom attendu
+          par le validateur flashcardValidator.
+
+          old('question') conserve la saisie
+          si le formulaire contient une erreur.
+        --}}
+        <textarea
+          id="question"
+          name="question"
+          class="field__input"
+          placeholder="Exemple : Quelle est la capitale de la Suisse ?"
+        >{{ old('question') || '' }}</textarea>
+        {{--
+          Afficher les éventuelles erreurs
+          de validation du champ question.
+        --}}
+        @inputError('question')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        CHAMP RÉPONSE
+
+        Ce champ permet de saisir la réponse
+        correspondant à la question.
+
+        Il est également obligatoire.
+      --}}
+      <div class="field">
+        <label for="answer">Réponse</label>
+        {{--
+          Le nom answer correspond au champ
+          défini dans la base de données.
+
+          old('answer') permet de conserver
+          la réponse en cas d'erreur.
+        --}}
+        <textarea
+          id="answer"
+          name="answer"
+          class="field__input"
+          placeholder="Exemple : Berne"
+        >{{ old('answer') || '' }}</textarea>
+        {{-- Afficher les erreurs de validation --}}
+        @inputError('answer')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        BOUTON D'ENREGISTREMENT
+
+        type="submit" déclenche l'envoi
+        du formulaire à FlashcardsController.store().
+      --}}
+      <button type="submit" class="btn btn--primary">Ajouter la flashcard</button>
+    </form>
+    {{--
+      Revenir aux détails du deck.
+
+      L'identifiant du deck est transmis
+      à la route decks.show.
+    --}}
+    <a href="{{ urlFor('decks.show', { id: deck.id }) }}">Retour au deck</a>
+  @end
+@end

@@ -1,0 +1,106 @@
+{{--
+  Utiliser le layout principal de l'application.
+  Il fournit la structure générale de la page.
+--}}
+@layouts.app({ title: 'Modifier une flashcard' })
+  {{-- Afficher le titre de la page --}}
+  @page({ title: 'Modifier une flashcard' })
+    {{--
+      Afficher le nom du deck auquel
+      appartient la flashcard.
+
+      La variable deck provient de la méthode
+      edit() du FlashcardsController.
+    --}}
+    <h2>Deck : {{ deck.title }}</h2>
+    {{--
+      FORMULAIRE DE MODIFICATION
+
+      urlFor() génère l'URL de la route
+      flashcards.update.
+
+      deckId identifie le deck concerné.
+      id identifie la flashcard à modifier.
+
+      Le formulaire HTML utilise POST.
+      Le paramètre _method=PUT permet à AdonisJS
+      de traiter la requête comme une modification.
+    --}}
+    <form
+      action="{{ urlFor('flashcards.update', { deckId: deck.id, id: flashcard.id }) }}?_method=PUT"
+      method="POST"
+    >
+      {{--
+        Ajouter le jeton CSRF pour protéger
+        le formulaire contre les requêtes
+        non autorisées.
+      --}}
+      {{ csrfField() }}
+      {{--
+        CHAMP QUESTION
+
+        Afficher la question actuellement
+        enregistrée dans SQLite.
+
+        old('question') récupère la précédente
+        valeur saisie si une validation échoue.
+
+        Si aucune ancienne valeur n'existe,
+        on affiche flashcard.question.
+      --}}
+      <div class="field">
+        <label for="question">Question</label>
+
+        <textarea
+          id="question"
+          name="question"
+          class="field__input"
+        >{{ old('question') || flashcard.question }}</textarea>
+        {{--
+          Afficher les erreurs de validation
+          associées au champ question.
+        --}}
+        @inputError('question')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        CHAMP RÉPONSE
+
+        Afficher la réponse enregistrée
+        pour cette flashcard.
+
+        Le champ answer correspond au nom
+        défini dans le modèle et le validateur.
+      --}}
+      <div class="field">
+        <label for="answer">Réponse</label>
+
+        <textarea
+          id="answer"
+          name="answer"
+          class="field__input"
+        >{{ old('answer') || flashcard.answer }}</textarea>
+        {{--
+          Afficher les erreurs de validation
+          associées au champ answer.
+        --}}
+        @inputError('answer')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        BOUTON D'ENREGISTREMENT
+
+        type="submit" envoie les informations
+        à la méthode update() du contrôleur.
+      --}}
+      <button type="submit" class="btn btn--primary">Enregistrer les modifications</button>
+    </form>
+    {{--
+      Revenir à la page de détail du deck
+      sans envoyer de modifications.
+    --}}
+    <a href="{{ urlFor('decks.show', { id: deck.id }) }}">Retour au deck</a>
+  @end
+@end

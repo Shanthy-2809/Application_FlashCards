@@ -1,35 +1,17 @@
-import vine from '@vinejs/vine'
+import vine, { SimpleMessagesProvider } from '@vinejs/vine'
 
-/**
- * Validateur des flashcards.
- *
- * Il permet de vérifier les informations
- * saisies dans les formulaires de création
- * et de modification d'une flashcard.
- *
- * Les champs question et answer sont
- * obligatoires et ne peuvent pas être vides.
- */
+// Validation de la question et de la réponse.
 export const flashcardValidator = vine.create({
-  /**
-   * Validation de la question.
-   *
-   * string() : la valeur doit être du texte.
-   *
-   * trim() : supprime les espaces inutiles
-   * au début et à la fin du texte.
-   *
-   * minLength(1) : exige au moins un caractère
-   * après la suppression des espaces.
-   */
   question: vine.string().trim().minLength(1),
-
-  /**
-   * Validation de la réponse.
-   *
-   * Les mêmes règles sont utilisées
-   * pour empêcher l'enregistrement
-   * d'une flashcard sans réponse.
-   */
   answer: vine.string().trim().minLength(1),
+})
+
+// Messages de validation en français.
+flashcardValidator.messagesProvider = new SimpleMessagesProvider({
+  'question.required': 'La question est obligatoire.',
+  'question.string': 'La question doit être du texte.',
+  'question.minLength': 'La question ne peut pas être vide.',
+  'answer.required': 'La réponse est obligatoire.',
+  'answer.string': 'La réponse doit être du texte.',
+  'answer.minLength': 'La réponse ne peut pas être vide.',
 })

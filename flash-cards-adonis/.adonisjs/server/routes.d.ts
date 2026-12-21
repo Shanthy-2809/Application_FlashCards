@@ -5,12 +5,6 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'home': { paramsTuple?: []; params?: {} }
-    'new_account.create': { paramsTuple?: []; params?: {} }
-    'new_account.store': { paramsTuple?: []; params?: {} }
-    'session.create': { paramsTuple?: []; params?: {} }
-    'session.store': { paramsTuple?: []; params?: {} }
-    'dashboard': { paramsTuple?: []; params?: {} }
-    'session.destroy': { paramsTuple?: []; params?: {} }
     'decks.index': { paramsTuple?: []; params?: {} }
     'decks.create': { paramsTuple?: []; params?: {} }
     'decks.store': { paramsTuple?: []; params?: {} }
@@ -28,9 +22,6 @@ export type ScannedRoutes = {
   }
   GET: {
     'home': { paramsTuple?: []; params?: {} }
-    'new_account.create': { paramsTuple?: []; params?: {} }
-    'session.create': { paramsTuple?: []; params?: {} }
-    'dashboard': { paramsTuple?: []; params?: {} }
     'decks.index': { paramsTuple?: []; params?: {} }
     'decks.create': { paramsTuple?: []; params?: {} }
     'decks.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -41,9 +32,6 @@ export type ScannedRoutes = {
   }
   HEAD: {
     'home': { paramsTuple?: []; params?: {} }
-    'new_account.create': { paramsTuple?: []; params?: {} }
-    'session.create': { paramsTuple?: []; params?: {} }
-    'dashboard': { paramsTuple?: []; params?: {} }
     'decks.index': { paramsTuple?: []; params?: {} }
     'decks.create': { paramsTuple?: []; params?: {} }
     'decks.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -53,9 +41,6 @@ export type ScannedRoutes = {
     'flashcards.edit': { paramsTuple: [ParamValue,ParamValue]; params: {'deckId': ParamValue,'id': ParamValue} }
   }
   POST: {
-    'new_account.store': { paramsTuple?: []; params?: {} }
-    'session.store': { paramsTuple?: []; params?: {} }
-    'session.destroy': { paramsTuple?: []; params?: {} }
     'decks.store': { paramsTuple?: []; params?: {} }
     'flashcards.store': { paramsTuple: [ParamValue]; params: {'deckId': ParamValue} }
   }

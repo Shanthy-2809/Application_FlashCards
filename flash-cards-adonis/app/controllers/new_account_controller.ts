@@ -3,26 +3,43 @@ import { signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
- * NewAccountController handles user registration.
- * It provides methods for displaying the signup page and creating
- * new user accounts.
+ * Contrôleur d'inscription provenant du kit Hypermedia.
+ *
+ * Ce contrôleur n'est plus utilisé dans notre projet,
+ * car l'authentification est exclue de l'évaluation.
+ *
+ * Il est conservé pour ne pas modifier inutilement
+ * la structure du projet de départ.
  */
 export default class NewAccountController {
   /**
-   * Display the signup page
+   * Afficher le formulaire d'inscription.
    */
   async create({ view }: HttpContext) {
     return view.render('pages/auth/signup')
   }
 
   /**
-   * Create a new user account and authenticate the user
+   * Enregistrer un nouvel utilisateur.
+   *
+   * Cette méthode provient du projet de départ
+   * et n'est plus accessible depuis nos routes.
    */
   async store({ request, response, auth }: HttpContext) {
+    // Valider les données du formulaire
     const { fullName, email, password } = await request.validateUsing(signupValidator)
-    const user = await User.create({ fullName, email, password })
 
+    // Créer un utilisateur dans SQLite
+    const user = await User.create({
+      fullName,
+      email,
+      password,
+    })
+
+    // Connecter l'utilisateur
     await auth.use('web').login(user)
-    response.redirect().toRoute('dashboard')
+
+    // Rediriger vers une route existante
+    return response.redirect().toRoute('home')
   }
 }

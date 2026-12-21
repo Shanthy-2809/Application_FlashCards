@@ -1,19 +1,92 @@
+{{-- Utiliser le layout principal de l'application --}}
 @layouts.app({ title: 'Mes decks' })
+  {{-- Définir le titre de la page --}}
   @page({ title: 'Mes decks' })
-    @link({ route: 'decks.create', class: 'btn btn--primary' })
-      Créer un deck
-      @if(decks.length === 0)
-        <p>Vous n'avez pas encore créé de deck.</p>
-      @else
-        <ul>
+    {{-- Lien vers le formulaire de création d'un deck --}}
+    <a href="{{ urlFor('decks.create') }}" class="btn btn--primary">Créer un deck</a>
+    {{--
+      Vérifier si aucun deck n'a été récupéré.
+      La variable decks provient de la méthode
+      index() du DecksController.
+    --}}
+    @if(decks.length === 0)
+      <p>Aucun deck disponible.</p>
+    @else
+      {{-- Tableau contenant tous les decks --}}
+      <table>
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Description</th>
+            <th>Publication</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {{--
+            Parcourir les decks transmis par le contrôleur.
+            À chaque passage, deck représente
+            un enregistrement de la table decks.
+          --}}
           @each(deck in decks)
-            <li>
-              <h2>{{ deck.title }}</h2>
-              <p>{{ deck.description || 'Aucune description' }}</p>
-            </li>
+            <tr>
+              {{-- Afficher le titre du deck --}}
+              <td>{{ deck.title }}</td>
+              {{-- Afficher sa description si elle existe --}}
+              <td>{{ deck.description || 'Aucune description' }}</td>
+              {{-- Afficher son état de publication --}}
+              <td>
+                @if(deck.isPublished)
+                  Publié
+                @else
+                  Brouillon
+                @end
+              </td>
+
+              <td>
+                {{-- Consulter les détails du deck --}}
+                <a href="{{ urlFor('decks.show', { id: deck.id }) }}">Détails</a>
+                {{-- Modifier le deck --}}
+                <a href="{{ urlFor('decks.edit', { id: deck.id }) }}">Modifier</a>
+                {{--
+                  Formulaire de publication.
+                  La méthode PUT est simulée avec
+                  _method=PUT car les formulaires HTML
+                  utilisent GET ou POST.
+                --}}
+                <form
+                  action="{{ urlFor('decks.publish', { id: deck.id }) }}?_method=PUT"
+                  method="POST"
+                  style="display: inline"
+                >
+                  {{-- Protection CSRF du formulaire --}}
+                  {{ csrfField() }}
+                  @if(deck.isPublished)
+                    <button type="submit">Dépublier</button>
+                  @else
+                    <button type="submit">Publier</button>
+                  @end
+                </form>
+                {{--
+                  Formulaire de suppression.
+                  La requête est envoyée au contrôleur
+                  avec l'identifiant du deck.
+                --}}
+                <form
+                  action="{{ urlFor('decks.destroy', { id: deck.id }) }}?_method=DELETE"
+                  method="POST"
+                  style="display: inline"
+                >
+                  {{-- Protection CSRF du formulaire --}}
+                  {{ csrfField() }}
+                  <button type="submit">Supprimer</button>
+                </form>
+              </td>
+            </tr>
           @end
-        </ul>
-      @end
+        </tbody>
+      </table>
     @end
   @end
 @end

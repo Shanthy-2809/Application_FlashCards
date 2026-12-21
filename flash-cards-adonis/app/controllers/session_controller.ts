@@ -22,7 +22,7 @@ export default class SessionController {
     const { email, password } = await request.validateUsing(loginValidator)
     const user = await User.verifyCredentials(email, password)
 
-    await auth.use('web').login(user)
+    await auth.use('web').login(user) //demande à AdonisJS de connecter cet utilisateur en créant une session authentifiée.
     response.redirect().toRoute('dashboard')
   }
 

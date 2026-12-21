@@ -2,7 +2,7 @@ import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import DecksController from '#controllers/decks_controller'
 import SessionController from '#controllers/session_controller'
-import NewAccountController from '#controllers/new_account_controller'
+import NewAccountController from '#controllers/new_account_controller' // gère l'inscription
 
 // Page d'accueil
 router.on('/').render('pages/home').as('home')
@@ -16,7 +16,7 @@ router
     router.get('login', [SessionController, 'create'])
     router.post('login', [SessionController, 'store'])
   })
-  .use(middleware.guest())
+  .use(middleware.guest()) //limite
 
 // Dashboard protégé
 router
@@ -24,7 +24,7 @@ router
     router.on('/dashboard').render('pages/dashboard').as('dashboard')
     router.post('logout', [SessionController, 'destroy'])
   })
-  .use(middleware.auth())
+  .use(middleware.auth()) // protège les compte connecté
 
 // Decks accessibles sans connexion
 router.get('/decks', [DecksController, 'index']).as('decks.index')

@@ -1,27 +1,94 @@
+{{-- Utiliser le layout principal de l'application --}}
 @layouts.app({ title: 'Créer un deck' })
+  {{-- Définir le contenu de la page --}}
   @page({ title: 'Créer un deck' })
-    @form({
-      route: 'decks.store',
-      method: 'POST',
-    })
-      @field.root({ name: 'title' })
-        @!field.label({ text: 'Titre du deck' })
-        @!input.control({
-          placeholder: 'Capitales du monde',
-        })
-        @!field.error()
-      @end
-      @field.root({ name: 'description' })
-        @!field.label({ text: 'Description' })
-        @!input.control({
-          placeholder: 'Réviser les capitales',
-        })
-        @!field.error()
-      @end
-      @!button({
-        text: 'Créer le deck',
-        type: 'submit',
-      })
-    @end
+    {{--
+      Formulaire permettant de créer un deck.
+
+      La route decks.store appelle la méthode
+      store() du DecksController.
+
+      La méthode POST sert à envoyer les données
+      du formulaire pour les enregistrer.
+    --}}
+    <form action="{{ urlFor('decks.store') }}" method="POST">
+      {{--
+        Ajouter le jeton CSRF.
+
+        AdonisJS l'utilise pour protéger le formulaire
+        contre les requêtes non autorisées.
+      --}}
+      {{ csrfField() }}
+      {{--
+        CHAMP TITRE
+
+        Le titre est obligatoire et doit contenir
+        entre 3 et 255 caractères selon notre
+        validateur deckValidator.
+      --}}
+      <div class="field">
+        <label for="title">Titre du deck</label>
+        {{--
+          L'attribut name="title" correspond au champ
+          attendu par le validateur et le contrôleur.
+
+          old('title') permet de conserver la valeur
+          saisie si une validation échoue.
+        --}}
+        <input
+          type="text"
+          id="title"
+          name="title"
+          class="field__input"
+          value="{{ old('title') || '' }}"
+          placeholder="Exemple : Capitales du monde"
+        />
+        {{--
+          Afficher les messages de validation
+          associés au champ title.
+        --}}
+        @inputError('title')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        CHAMP DESCRIPTION
+
+        La description est facultative.
+        Elle permet de préciser le contenu du deck.
+
+        Une zone textarea est utilisée pour
+        permettre la saisie de plusieurs lignes.
+      --}}
+      <div class="field">
+        <label for="description">Description</label>
+        {{--
+          name="description" correspond au champ
+          attendu par le validateur.
+
+          old('description') conserve le texte
+          saisi en cas d'erreur de validation.
+        --}}
+        <textarea
+          id="description"
+          name="description"
+          class="field__input"
+          placeholder="Exemple : Réviser les capitales européennes"
+        >{{ old('description') || '' }}</textarea>
+        {{-- Afficher les erreurs de description --}}
+        @inputError('description')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        BOUTON DE CRÉATION
+
+        type="submit" déclenche l'envoi du formulaire
+        vers la route decks.store.
+      --}}
+      <button type="submit" class="btn btn--primary">Créer le deck</button>
+    </form>
+    {{-- Revenir à la liste sans créer de deck --}}
+    <a href="{{ urlFor('decks.index') }}">Retour à la liste des decks</a>
   @end
 @end

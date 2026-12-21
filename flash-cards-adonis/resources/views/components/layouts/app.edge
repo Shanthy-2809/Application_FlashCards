@@ -1,56 +1,86 @@
 {{--
-  Top-level app navigation. Add an entry here for every new area of your
-  app, and it shows up in the navigation bar with its active state handled.
+  Layout principal de l'application Flashcards.
+
+  Ce fichier définit les éléments communs
+  à toutes les pages utilisant @layouts.app :
+  - la structure HTML
+  - le titre du navigateur
+  - les fichiers CSS et JavaScript
+  - l'en-tête et la navigation
+  - l'affichage des messages
 --}}
-@let(nav = [{ label: 'Dashboard', route: 'dashboard', icon: 'lucide:house' }])
+{{-- Récupérer le titre envoyé par la page Edge --}}
 @let(pageTitle = $props.get('title'))
 <!DOCTYPE html>
-<html
-  lang="en-us"
-  data-theme="{{
-    request.plainCookie('app_theme', {
-      defaultValue: 'light',
-      encoded: false,
-    })
-  }}"
->
+<html lang="fr" data-theme="light">
   <head>
+    {{-- Encodage des caractères --}}
     <meta charset="utf-8" />
+    {{-- Adapter l'affichage aux différentes tailles d'écran --}}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ pageTitle ? `${pageTitle} - AdonisJS` : 'AdonisJS — Starter Kit' }}</title>
+    {{--
+      Afficher le titre de la page dans le navigateur.
+
+      Exemple : Mes decks - Flashcards
+    --}}
+    <title>{{ pageTitle ? `${pageTitle} - Flashcards` : 'Flashcards' }}</title>
+    {{--
+      Charger le CSS et le JavaScript existants.
+      Ces fichiers sont gérés par Vite.
+    --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Conserver la pile utilisée par le layout existant --}}
     @stack('dumper')
   </head>
+
   <body>
+    {{--
+      EN-TÊTE DE L'APPLICATION
+
+      Remplacer le logo AdonisJS par le nom
+      de notre application Flashcards.
+
+      Le lien home renvoie vers la liste des decks.
+    --}}
     <header class="header header--bar">
       <div class="header__inner">
-        @!logo({ size: 28 })
-        <div class="header__right">
-          @!themeToggle()
-          @form({ route: 'session.destroy', method: 'POST' })
-            <button type="submit" class="btn btn--secondary btn--sm">
-              @svg('lucide:log-out', { width: 15, height: 15 })
-              Log out
-            </button>
-          @end
-        </div>
+        <a href="{{ urlFor('home') }}"><strong>Flashcards</strong></a>
       </div>
     </header>
+    {{--
+      BARRE DE NAVIGATION
 
+      Seules les pages nécessaires au projet
+      sont présentes.
+
+      Nous supprimons le lien Dashboard et
+      les boutons liés à l'authentification.
+    --}}
     <nav class="subnav">
       <div class="subnav__inner">
-        @each(item in nav)
-          @navLink({ route: item.route, class: 'subnav__item' })
-            @if(item.icon)
-              @svg(item.icon, { width: 14, height: 14 })
-            @end
-            {{ item.label }}
-          @end
-        @end
+        {{-- Afficher la liste des decks --}}
+        <a href="{{ urlFor('decks.index') }}" class="subnav__item">Mes decks</a>
+        {{-- Afficher le formulaire de création --}}
+        <a href="{{ urlFor('decks.create') }}" class="subnav__item">Créer un deck</a>
       </div>
     </nav>
+    {{--
+      CONTENU PRINCIPAL
 
+      Afficher le contenu de la vue Edge
+      qui utilise ce layout.
+
+      $slots.main() représente le contenu
+      transmis par la page.
+    --}}
     <div class="app-main">{{{ await $slots.main() }}}</div>
+    {{--
+      MESSAGES DE CONFIRMATION
+
+      Afficher les messages de succès
+      ou d'erreur envoyés par les contrôleurs
+      avec session.flash().
+    --}}
     @include('partials/flash_alerts')
   </body>
 </html>

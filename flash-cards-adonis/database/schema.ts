@@ -27,14 +27,18 @@ export class DeckSchema extends BaseModel {
 }
 
 export class FlashcardSchema extends BaseModel {
-  static $columns = ['createdAt', 'deckId', 'id', 'updatedAt'] as const
+  static $columns = ['answer', 'createdAt', 'deckId', 'id', 'question', 'updatedAt'] as const
   $columns = FlashcardSchema.$columns
+  @column()
+  declare answer: string
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column()
   declare deckId: number
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare question: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

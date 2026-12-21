@@ -1,0 +1,92 @@
+{{--
+  Utiliser le layout principal de l'application.
+  Il contient la structure générale de notre site.
+--}}
+@layouts.app({ title: 'Modifier un deck' })
+  {{-- Afficher le titre de la page --}}
+  @page({ title: 'Modifier un deck' })
+    {{--
+      FORMULAIRE DE MODIFICATION
+
+      urlFor() génère l'URL de la route decks.update.
+      L'identifiant deck.id permet de préciser quel
+      deck doit être modifié.
+
+      Un formulaire HTML utilise GET ou POST.
+      Le paramètre _method=PUT permet à AdonisJS
+      de traiter cette requête comme une modification.
+    --}}
+    <form action="{{ urlFor('decks.update', { id: deck.id }) }}?_method=PUT" method="POST">
+      {{--
+        Ajouter le jeton CSRF pour protéger le
+        formulaire contre les requêtes non autorisées.
+      --}}
+      {{ csrfField() }}
+      {{--
+        CHAMP TITRE
+
+        Le champ contient le titre actuel du deck.
+
+        old('title') permet de récupérer la dernière
+        valeur saisie lorsqu'une validation échoue.
+
+        Si aucune ancienne valeur n'existe,
+        nous utilisons deck.title.
+      --}}
+      <div class="field">
+        <label for="title">Titre du deck</label>
+
+        <input
+          type="text"
+          id="title"
+          name="title"
+          class="field__input"
+          value="{{ old('title') ?? deck.title }}"
+        />
+        {{--
+          Afficher les erreurs de validation
+          associées au champ title.
+        --}}
+        @inputError('title')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        CHAMP DESCRIPTION
+
+        La description est facultative.
+
+        La balise textarea permet de modifier
+        un texte pouvant contenir plusieurs lignes.
+
+        On affiche d'abord l'ancienne valeur saisie
+        si elle existe, sinon la description enregistrée.
+      --}}
+      <div class="field">
+        <label for="description">Description</label>
+
+        <textarea
+          id="description"
+          name="description"
+          class="field__input"
+        >{{ old('description') ?? deck.description ?? '' }}</textarea>
+        {{-- Afficher les erreurs de description --}}
+        @inputError('description')
+          <p class="field__error">{{ $messages.join(', ') }}</p>
+        @end
+      </div>
+      {{--
+        BOUTON DE MODIFICATION
+
+        Le type submit envoie le formulaire
+        vers la route decks.update.
+      --}}
+      <button type="submit" class="btn btn--primary">Enregistrer les modifications</button>
+    </form>
+    {{--
+      Retourner à la liste des decks
+      sans envoyer de modification.
+    --}}
+    <a href="{{ urlFor('decks.index') }}">Retour à la liste des decks</a>
+  @end
+@end
